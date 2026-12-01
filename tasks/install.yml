@@ -1,4 +1,5 @@
 # SPDX-FileCopyrightText: 2023 - 2024 Slavi Pantaleev
+# SPDX-FileCopyrightText: 2026 Suguru Hirahara
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -77,6 +78,9 @@
     mode: "0644"
   register: woodpecker_ci_server_systemd_service_result
 
+- name: Determine whether Woodpecker CI server container is stale
+  ansible.builtin.include_tasks: "{{ role_path }}/tasks/util/determine_container_staleness.yml"
+
 - name: Determine whether Woodpecker CI server needs a restart
   ansible.builtin.set_fact:
     woodpecker_ci_server_restart_necessary: >-
@@ -87,4 +91,5 @@
         or woodpecker_ci_server_network_creation_result_ansible_module.changed | default(false)
         or woodpecker_ci_server_network_creation_result_command.changed | default(false)
         or woodpecker_ci_server_systemd_service_result.changed | default(false)
+        or woodpecker_ci_server_container_stale | bool
       }}
